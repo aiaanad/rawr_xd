@@ -1,0 +1,13 @@
+# локальные артефакты
+*.log
+positions.yaml
+.DS_Store
+Thumbs.db
+node_modules/
+.venv/
+__pycache__/
+
+# секреты
+.env
+*.pem
+*.key
