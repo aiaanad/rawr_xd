@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 39,
+  "version": 0,
+  "tags": [
+    "lab2"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "uid": "lab2-nextcloud-status",
+  "title": "Nextcloud — статус (Zabbix)",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Состояние Nextcloud",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "eg7r0ypvoaigwe"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "eg7r0ypvoaigwe"
+          },
+          "queryType": "2",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "nextcloud"
+          },
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Nextcloud: ping service"
+          },
+          "functions": [],
+          "options": {
+            "showDisabledItems": false
+          },
+          "resultFormat": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Нет данных",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "healthy": {
+                  "text": "HEALTHY",
+                  "color": "green",
+                  "index": 0
+                },
+                "unhealthy": {
+                  "text": "MAINTENANCE",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^(?!Time$).+$/"
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    }
+  ]
+}

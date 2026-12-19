@@ -6,6 +6,7 @@ Thumbs.db
 node_modules/
 .venv/
 __pycache__/
+.vscode/settings.json
 
 # секреты
 .env

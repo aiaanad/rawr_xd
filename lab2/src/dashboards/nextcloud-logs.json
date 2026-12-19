@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 39,
+  "version": 0,
+  "tags": [
+    "lab2"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "uid": "lab2-nextcloud-logs",
+  "title": "Nextcloud — логи (Loki)",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Журнал Nextcloud",
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "fg7r07jxiwg74d"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "fg7r07jxiwg74d"
+          },
+          "expr": "{job=\"nextcloud_logs\"}",
+          "queryType": "range",
+          "editorMode": "code",
+          "maxLines": 100
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 16
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Time",
+                "Line"
+              ]
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "wrapText": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": true
+          }
+        ]
+      }
+    }
+  ]
+}
