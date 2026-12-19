@@ -1,0 +1,26 @@
+{
+    skip_install_trust
+}
+
+http://{{ domain_name }} {
+    @windows header Host {{ domain_name }}:8080
+    redir @windows https://{{ domain_name }}:8443{uri} 308
+    redir https://{{ domain_name }}{uri} 308
+}
+
+{{ domain_name }} {
+    tls internal
+    root * /var/www/lab3
+    file_server
+
+    header {
+        X-Lab "lab3"
+        X-Content-Type-Options "nosniff"
+    }
+
+    log {
+        output file {{ log.file }}
+        format json
+        level {{ log.level }}
+    }
+}

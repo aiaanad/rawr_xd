@@ -1,0 +1,5 @@
+---
+domain_name: localhost
+log:
+  file: /var/log/caddy/caddy_access.log
+  level: "INFO"

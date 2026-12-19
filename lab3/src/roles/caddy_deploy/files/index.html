@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 3 | Ansible and Caddy</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #eef2eb;
+      color: #103f38;
+      font: 18px/1.5 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(86%, 840px);
+      padding: 48px 0;
+    }
+
+    header, footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      font: bold 15px/1.5 monospace;
+      letter-spacing: .06em;
+    }
+
+    header {
+      border-bottom: 2px solid;
+      padding-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 10vw, 104px);
+      letter-spacing: -.06em;
+      margin: 56px 0 0;
+    }
+
+    span {
+      color: #c54c22;
+    }
+
+    p {
+      font-size: clamp(18px, 3vw, 24px);
+      margin: 0 0 52px;
+    }
+
+    footer {
+      border-top: 1px solid #87a59c;
+      padding-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <span>LAB 03</span>
+      ANSIBLE / CADDY
+    </header>
+
+    <h1>Hello, world<span>!</span></h1>
+
+    <p>Deployed with Ansible. Served by Caddy.</p>
+
+    <footer>
+      Ubuntu 22.04 LTS
+      <span>localhost</span>
+    </footer>
+  </main>
+</body>
+</html>
