@@ -1,0 +1,112 @@
+services:
+  # --- Тестовый сервис Nextcloud ------------------------------------------
+  nextcloud:
+    image: nextcloud:29.0.6
+    container_name: nextcloud # на это имя завязана настройка Zabbix (см. README), лучше не менять
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      NEXTCLOUD_TRUSTED_DOMAINS: "nextcloud localhost 127.0.0.1"
+    volumes:
+      - nc-data:/var/www/html/data
+
+  # --- Логирование: Loki (хранилище) + Promtail (сборщик) ------------------
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: loki
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml # запуск с дефолтным конфигом
+    volumes:
+      - loki-data:/loki
+
+  promtail:
+    image: grafana/promtail:2.9.0
+    container_name: promtail
+    restart: unless-stopped
+    depends_on:
+      - loki
+    volumes:
+      - nc-data:/opt/nc_data # та же самая директория, которая монтируется в Nextcloud
+      - ./promtail_config.yml:/etc/promtail/config.yml:ro
+    command: -config.file=/etc/promtail/config.yml
+
+  # --- Визуализация: Grafana ----------------------------------------------
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: grafana
+    restart: unless-stopped
+    depends_on:
+      - loki
+      - zabbix-web-nginx-pgsql
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      # плагин Zabbix ставится сам при старте контейнера (5.2.1 — последняя версия,
+      # совместимая с Grafana 11.2.0); вручную: docker exec -it grafana bash -c
+      # "grafana cli plugins install alexanderzobnin-zabbix-app" && docker restart grafana
+      - GF_INSTALL_PLUGINS=alexanderzobnin-zabbix-app 5.2.1
+      # datasource'ы, дашборды и включение плагина поднимаются автоматически (см. provisioning/)
+    volumes:
+      - grafana-data:/var/lib/grafana
+      # - ./provisioning/grafana:/etc/grafana/provisioning:ro
+      # - ./dashboards:/var/lib/grafana/dashboards:ro
+    command: /run.sh
+
+  # --- Мониторинг: Zabbix 6.4 + PostgreSQL --------------------------------
+  postgres-zabbix:
+    image: postgres:15
+    container_name: postgres-zabbix
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+    volumes:
+      - zabbix-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "zabbix"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:ubuntu-6.4-latest # непосредственно бэкенд забикса
+    container_name: zabbix-back
+    restart: unless-stopped
+    ports:
+      - "10051:10051"
+    depends_on:
+      - postgres-zabbix
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      DB_SERVER_HOST: postgres-zabbix
+
+  zabbix-web-nginx-pgsql:
+    image: zabbix/zabbix-web-nginx-pgsql:ubuntu-6.4-latest # фронтенд забикса
+    container_name: zabbix-front
+    restart: unless-stopped
+    ports:
+      - "8082:8080" # внешний порт можно любой по своему желанию
+    depends_on:
+      - postgres-zabbix
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      DB_SERVER_HOST: postgres-zabbix
+      ZBX_SERVER_HOST: zabbix-back
+      PHP_TZ: Europe/Moscow
+
+volumes:
+  nc-data:
+  loki-data:
+  grafana-data:
+  zabbix-db:
