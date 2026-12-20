@@ -1,0 +1,55 @@
+services:
+  pg-master:
+    build: .
+    image: rawr-postgres-patroni:15
+    container_name: pg-master
+    restart: always
+    hostname: pg-master
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: /var/lib/postgresql/data/postgresql0
+    expose:
+      - "8008"
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pg-master:/var/lib/postgresql/data
+    depends_on:
+      - zoo
+    command: patroni /postgres0.yml
+
+  pg-slave:
+    build: .
+    image: rawr-postgres-patroni:15
+    container_name: pg-slave
+    restart: always
+    hostname: pg-slave
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: /var/lib/postgresql/data/postgresql1
+    expose:
+      - "8008"
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pg-slave:/var/lib/postgresql/data
+    depends_on:
+      - zoo
+    command: patroni /postgres1.yml
+
+  zoo:
+    image: confluentinc/cp-zookeeper:7.7.1
+    container_name: zoo
+    restart: always
+    hostname: zoo
+    ports:
+      - "127.0.0.1:2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+volumes:
+  pg-master:
+  pg-slave:
