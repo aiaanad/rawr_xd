@@ -1,0 +1,71 @@
+---
+# tasks file for caddy_deploy
+
+- name: Install prerequisites
+  apt:
+    pkg:
+      - debian-keyring
+      - debian-archive-keyring
+      - apt-transport-https
+      - curl
+
+- name: Add key for Caddy repo
+  apt_key:
+    url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
+    state: present
+    keyring: /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+
+- name: add Caddy repo
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
+    state: present
+    filename: caddy-stable
+
+- name: add Caddy src repo
+  apt_repository:
+    repo: "deb-src [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
+    state: present
+    filename: caddy-stable
+
+- name: Install Caddy webserver
+  apt:
+    name: caddy
+    update_cache: yes
+    state: present
+
+- name: Create Caddy log directory
+  file:
+    path: /var/log/caddy
+    state: directory
+    owner: caddy
+    group: caddy
+    mode: "0750"
+
+- name: Create website directory
+  file:
+    path: /var/www/lab3
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy custom index page
+  copy:
+    src: index.html
+    dest: /var/www/lab3/index.html
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Create config file
+  template:
+    src: Caddyfile.j2
+    dest: /etc/caddy/Caddyfile
+    mode: "0644"
+    backup: yes
+    validate: "/usr/bin/caddy adapt --adapter caddyfile --config %s"
+
+- name: Reload with new config
+  service:
+    name: caddy
+    state: reloaded

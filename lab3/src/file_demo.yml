@@ -1,0 +1,58 @@
+---
+- name: Manage a test file
+  hosts: my_servers
+  connection: local
+  vars:
+    test_file: "{{ ansible_env.HOME }}/test.txt"
+    original_text: "test_file_content"
+    updated_text: "updated_file_content"
+
+  tasks:
+    - name: Check that the path is free
+      stat:
+        path: "{{ test_file }}"
+      register: existing
+      failed_when: existing.stat.exists
+
+    - name: Create test.txt
+      copy:
+        dest: "{{ test_file }}"
+        content: "{{ original_text }}\n"
+        mode: "0600"
+
+    - name: Read and check the original content
+      command: cat "{{ test_file }}"
+      register: before
+      changed_when: false
+      failed_when: before.rc != 0 or before.stdout != original_text
+
+    - name: Update test.txt
+      copy:
+        dest: "{{ test_file }}"
+        content: "{{ updated_text }}\n"
+        mode: "0600"
+
+    - name: Read and check the updated content
+      command: cat "{{ test_file }}"
+      register: after
+      changed_when: false
+      failed_when: after.rc != 0 or after.stdout != updated_text or after.stdout == before.stdout
+
+    - name: Delete test.txt
+      file:
+        path: "{{ test_file }}"
+        state: absent
+
+    - name: Check that the file was removed
+      stat:
+        path: "{{ test_file }}"
+      register: result
+      failed_when: result.stat.exists
+
+    - name: Show verified results
+      debug:
+        msg:
+          - "File: {{ test_file }}"
+          - "Before: {{ before.stdout }}"
+          - "After: {{ after.stdout }}"
+          - "Exists after deletion: {{ result.stat.exists }}"
