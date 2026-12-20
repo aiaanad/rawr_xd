@@ -1,0 +1,13 @@
+services:
+  haproxy:
+    image: haproxy:3.0
+    container_name: postgres_entrypoint
+    ports:
+      - "127.0.0.1:15432:5432"
+      - "127.0.0.1:17000:7000"
+    depends_on:
+      - pg-master
+      - pg-slave
+      - zoo
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
